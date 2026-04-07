@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>วัคซีนที่เหมาะกับคุณ</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #fff; color: #1a1a1a; padding: 1rem; }
+.container { padding: 1rem 0; max-width: 800px; margin: auto; }
+.title-bar { text-align: center; margin-bottom: 1.5rem; }
+.title-bar h1 { font-size: 20px; font-weight: 500; color: #1a1a1a; }
+.title-bar p { font-size: 14px; color: #666; margin-top: 4px; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 1.5rem; }
+.tab-btn {
+  padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 500;
+  border: 1.5px solid transparent; cursor: pointer; transition: all 0.18s;
+  background: #f5f5f5; color: #666;
+}
+.tab-btn.active { background: #fff; color: #1a1a1a; border-color: #aaa; }
+.tab-btn:hover:not(.active) { background: #fff; }
+.panel { display: none; }
+.panel.active { display: block; }
+.group-card {
+  background: #fff;
+  border: 0.5px solid #ddd;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.group-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
+.group-icon { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.group-title { font-size: 17px; font-weight: 500; color: #1a1a1a; }
+.group-subtitle { font-size: 13px; color: #666; margin-top: 2px; }
+.risk-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1rem; }
+.risk-tag { font-size: 12px; padding: 3px 10px; border-radius: 999px; font-weight: 500; }
+.vaccine-list { display: grid; gap: 8px; }
+.vaccine-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 0.5px solid #ddd;
+  background: #fafafa;
+}
+.vaccine-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.vaccine-name { font-size: 14px; font-weight: 500; color: #1a1a1a; }
+.vaccine-desc { font-size: 12px; color: #666; margin-top: 2px; }
+.vaccine-price { font-size: 12px; margin-top: 4px; }
+.price-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 500; }
+.tip-box { margin-top: 1rem; padding: 10px 14px; border-radius: 8px; border-left: 3px solid; font-size: 13px; }
+
+.purple-bg { background: #EEEDFE; }
+.purple-txt { color: #3C3489; }
+.purple-dot { background: #534AB7; }
+.purple-tip { background: #EEEDFE; border-color: #534AB7; color: #3C3489; }
+
+.teal-bg { background: #E1F5EE; }
+.teal-txt { color: #085041; }
+.teal-dot { background: #0F6E56; }
+.teal-tip { background: #E1F5EE; border-color: #0F6E56; color: #085041; }
+
+.pink-bg { background: #FBEAF0; }
+.pink-txt { color: #72243E; }
+.pink-dot { background: #993556; }
+.pink-tip { background: #FBEAF0; border-color: #993556; color: #72243E; }
+
+.amber-bg { background: #FAEEDA; }
+.amber-txt { color: #633806; }
+.amber-dot { background: #854F0B; }
+.amber-tip { background: #FAEEDA; border-color: #854F0B; color: #633806; }
+
+.coral-bg { background: #FAECE7; }
+.coral-txt { color: #712B13; }
+.coral-dot { background: #993C1D; }
+.coral-tip { background: #FAECE7; border-color: #993C1D; color: #712B13; }
+
+.blue-bg { background: #E6F1FB; }
+.blue-txt { color: #0C447C; }
+.blue-dot { background: #185FA5; }
+.blue-tip { background: #E6F1FB; border-color: #185FA5; color: #0C447C; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="title-bar">
+    <h1>วัคซีนที่เหมาะกับคุณ</h1>
+    <p>เลือกกลุ่มของคุณ เพื่อดูวัคซีนที่ควรให้ความสำคัญ</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="show('children', this)">เด็กเล็ก</button>
+    <button class="tab-btn" onclick="show('teen', this)">เด็กโต / วัยรุ่น</button>
+    <button class="tab-btn" onclick="show('women', this)">ผู้หญิง</button>
+    <button class="tab-btn" onclick="show('pregnant', this)">คุณแม่ตั้งครรภ์</button>
+    <button class="tab-btn" onclick="show('adult', this)">ผู้ใหญ่</button>
+    <button class="tab-btn" onclick="show('elder', this)">ผู้สูงอายุ</button>
+  </div>
+
+  <div id="children" class="panel active">
+    <div class="group-card">
+      <div class="group-header">
+        <div class="group-icon purple-bg"><span>👶</span></div>
+        <div>
+          <div class="group-title">เด็กเล็ก (แรกเกิด – 5 ปี)</div>
+          <div class="group-subtitle">ช่วงสำคัญที่ภูมิคุ้มกันยังอ่อน ควรสร้างเกราะป้องกันตั้งแต่ต้น</div>
+        </div>
+      </div>
+      <div class="risk-tags">
+        <span class="risk-tag purple-bg purple-txt">ระบบทางเดินหายใจ</span>
+        <span class="risk-tag purple-bg purple-txt">โรคติดต่อจากสัมผัส</span>
+        <span class="risk-tag purple-bg purple-txt">ตับอักเสบ</span>
+        <span class="risk-tag purple-bg purple-txt">ไข้เลือดออก</span>
+      </div>
+      <div class="vaccine-list">
+        <div class="vaccine-item">
+          <div class="vaccine-dot purple-dot"></div>
+          <div>
+            <div class="vaccine-name">Hexaxim — วัคซีนรวม 6 โรค</div>
+            <div class="vaccine-desc">คอตีบ · บาดทะยัก · ไอกรน · ตับอักเสบบี · ฮิบ · โปลิโอ — ป้องกันครบในเข็มเดียว</div>
+            <div class="vaccine-price"><span class="price-badge purple-bg purple-txt">เริ่มต้น 2,350 บาท/เข็ม</span></div>
+          </div>
+        </div>
+        <div class="vaccine-item">
+          <div class="vaccine-dot purple-dot"></div>
+          <div>
+            <div class="vaccine-name">IPD — วัคซีนปอดอักเสบ</div>
+            <div class="vaccine-desc">มี 13, 15, และ 20 สายพันธุ์ — ป้องกันปอดอักเสบและเยื่อหุ้มสมองอักเสบ</div>
+            <div class="vaccine-price"><span class="price-badge purple-bg purple-txt">ครบชุด 4 เข็ม เริ่มต้น 8,910 บาท</span></div>
+          </div>
+        </div>
+        <div class="vaccine-item">
+          <div class="vaccine-dot purple-dot"></div>
+          <div>
+            <div class="vaccine-name">EV71 — วัคซีนมือเท้าปาก</div>
+            <div class="vaccine-desc">โรคฮิตในเด็กเล็ก แพร่เร็วในสถานรับเลี้ยง ทำให้เกิดแผลในปากและตุ่มน้ำ</div>
+            <div class="vaccine-price"><span class="price-badge purple-bg purple-txt">2 เข็ม 7,599 บาท</span></div>
+          </div>
+        </div>
+        <div class="vaccine-item">
+          <div class="vaccine-dot purple-dot"></div>
+          <div>
+            <div class="vaccine-name">VZV / MMRV — อีสุกอีใส + หัด</div>
+            <div class="vaccine-desc">ป้องกันอีสุกอีใส หัด หัดเยอรมัน คางทูม — รวมในเข็มเดียวได้</div>
+            <div class="vaccine-price"><span class="price-badge purple-bg purple-txt">MMRV 3,399 บาท · VZV เริ่มต้น 2,800 บาท</span></div>
+          </div>
+        </div>
+        <div class="vaccine-item">
+          <div class="vaccine-dot purple-dot"></div>
+          <div>
+            <div class="vaccine-name">Qdenga — วัคซีนไข้เลือดออก</div>
+            <div class="vaccine-desc">เหมาะสำหรับเด็กอายุ 4 ปีขึ้นไป ไข้เลือดออกอันตรายถึงชีวิต</div>
+            <div class="vaccine-price"><span class="price-badge purple-bg purple-txt">2 เข็ม 5,500 บาท</span></div>
+          </div>
+        </div>
+        <div class="vaccine-item">
+          <div class="vaccine-dot purple-dot"></div>
+          <div>
+            <div class="vaccine-name">HAV — ไวรัสตับอักเสบเอ (สูตรเด็ก)</div>
+            <div class="vaccine-desc">แพร่ผ่านอาหารและน้ำ พบบ่อยในเด็กวัยเรียน</div>
+            <div class="vaccine-price"><span class="price-badge purple-bg purple-txt">2 เข็ม 2,999 บาท</span></div>
+          </div>
+        </div>
+        <div class="vaccine-item">
+          <div class="vaccine-dot purple-dot"></div>
+          <div>
+            <div class="vaccine-name">ไข้หวัดใหญ่ 4 สายพันธุ์</div>
+            <div class="vaccine-desc">ฉีดทุกปี เพราะเชื้อเปลี่ยนสายพันธุ์ — เด็กเสี่ยงปอดอักเสบแทรกซ้อนสูง</div>
+            <div class="vaccine-price"><span class="price-badge purple-bg purple-txt">699 บาท/ปี</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="tip-box purple-tip">ควรเริ่มฉีดตั้งแต่อายุ 2 เดือน ตามตารางนัดหมายแพทย์ เพื่อให้ภูมิคุ้มกันสมบูรณ์ก่อนเข้าโรงเรียน</div>
+    </div>
+  </div>
+
+  <div id="teen" class="panel">
+    <div class="group-card">
+      <div class="group-header">
+        <div class="group-icon teal-bg"><span>🧒</span></div>
+        <div>
+          <div class="group-title">เด็กโต / วัยรุ่น (6–18 ปี)</div>
+          <div class="group-subtitle">เริ่มเข้าสังคมมากขึ้น ควรเติมเต็มภูมิคุ้มกันที่อาจขาดตกบกพร่อง</div>
+        </div>
+      </div>
+      <div class="risk-tags">
+        <span class="risk-tag teal-bg teal-txt">โรคระบาดในโรงเรียน</span>
+        <span class="risk-tag teal-bg teal-txt">ไข้เลือดออก</span>
+        <span class="risk-tag teal-bg teal-txt">มะเร็งปากมดลูก (หญิง)</span>
+      </div>
+      <div class="vaccine-list">
+        <div class="vaccine-item">
+          <div class="vaccine-dot teal-dot"></div>
+          <div>
+            <div class="vaccine-name">ไข้หวัดใหญ่ 4 สายพันธุ์</div>
+            <div class="vaccine-desc">ป้องกันการแพร่เชื้อในโรงเรียน ลดวันขาดเรียน</div>
+            <div class="vaccine-price"><span class="price-badge teal-bg teal-txt">699 บาท/ปี</span></div>
+          </div>
+        </div>
+        <div class="vaccine-item">
+          <div class="vaccine-dot teal-dot"></div>
+          <div>
+            <div class="vaccine-name">Qdenga — ไข้เลือดออก</div>
+            <div class="vaccine-desc">แนะนำช่วงอายุ 4–16 ปี ลดความเสี่ยงป่วยหนักและนอนโรงพยาบาล</div>
+            <div class="vaccine-price"><span class="price-badge teal-bg teal-txt">2 เข็ม 5,500 บาท</span></div>
+          </div>
+        </div>
+        <div class="vaccine-item">
+          <div class="vaccine-dot teal-dot"></div>
+          <div>
+            <div class="vaccine-name">HPV — มะเร็งปากมดลูก (สาวน้อย)</div>
+            <div class="vaccine-desc">ได้ผลดีที่สุดก่อนมีเพศสัมพันธ์ แนะนำอายุ 9–14 ปี</div>
+            <div class="vaccine-price"><span class="price-badge teal-bg teal-txt">ครบ 3 เข็ม เริ่มต้น 9,900 บาท</span></div>
+          </div>
+        </div>
+        <div class="vaccine-item">
+          <div class="vaccine-dot teal-dot"></div>
+          <div>
+            <div class="vaccine-name">HAV + HB — ตับอักเสบ เอ & บี</div>
+            <div class="vaccine-desc">ตรวจสอบว่าฉีดครบหรือยัง หากยังขาดควรเติมเต็ม</div>
+            <div class="vaccine-price"><span class="price-badge teal-bg teal-txt">HB 3 เข็ม 1,350 บาท · HAV 2 เข็ม 2,999 บาท</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="tip-box teal-tip">วัยรุ่นหญิงควรได้รับวัคซีน HPV ก่อนอายุ 15 ปี เพราะใช้เพียง 2 เข็มก็ครบ แทนที่จะต้อง 3 เข็ม</div>
+    </div>
+  </div>
+
+  <div id="women" class="panel">
+    <div class="group-card">
+      <div class="group-header">
+        <div class="group-icon pink-bg"><span>👩</span></div>
+        <div>
+          <div class="group-title">ผู้หญิงทั่วไป (18 ปีขึ้นไป)</div>
+          <div class="group-subtitle">ป้องกันมะเร็งปากมดลูกและโรคสำคัญก่อนวางแผนครอบครัว</div>
+        </div>
+      </div>
+      <div class="risk-tags">
+        <span class="risk-tag pink-bg pink-txt">มะเร็งปากมดลูก</span>
+        <span class="risk-tag pink-bg pink-txt">ตับอักเสบ</span>
+        <span class="risk-tag pink-bg pink-txt">ไข้หวัดใหญ่</span>
+        <span class="risk-tag pink-bg pink-txt">ไข้เลือดออก</span>
+      </div>
+      <div class="vaccine-list">
+        <div class="vaccine-item">
+          <div class="vaccine-dot pink-dot"></div>
+          <div>
+            <div class="vaccine-name">HPV 9 สายพันธุ์ — ป้องกันสูงสุด</div>
+            <div class="vaccine-desc">ครอบคลุม HPV 9 ชนิด รวมสายพันธุ์ที่ก่อมะเร็งและหูดหงอนไก่ ได้ผลในผู้หญิงอายุ 9–45 ปี</div>
+            <div class="vaccine-price"><span class="price-badge pink-bg pink-txt">ครบ 3 เข็ม 22,000 บาท · เข็มเดี่ยว 7,999 บาท</span></div>
+          </div>
+        </div>
+        <div class="vaccine-item">
+          <div class="vaccine-dot pink-dot"></div>
+          <div>
+            <div class="vaccine-name">HPV 4 สายพันธุ์ — ทางเลือกคุ้มค่า</div>
+            <div class="vaccine-desc">ป้องกัน HPV ชนิดหลัก ที่ก่อมะเร็งปากมดลูกได้ถึง 70%</div>
+            <div class="vaccine-price"><span class="price-badge pink-bg pink-txt">ครบ 3 เข็ม 12,500 บาท</span></div>
+          </div>
+        </div>
+        <div class="vaccine-item">
+          <div class="vaccine-dot pink-dot"></div>
+          <div>
+            <div class="vaccine-name">HPV 2 สายพันธุ์ — ราคาประหยัด</div>
+            <div class="vaccine-desc">ป้องกันสายพันธุ์ก่อมะเร็งหลัก เหมาะสำหรับผู้ที่ต้องการประหยัดค่าใช้จ่าย</div>
+            <div class="vaccine-price"><span class="price-badge pink-bg pink-txt">ครบ 3 เข็ม 9,900 บาท</span></div>
+          </div>
+        </div>
+        <div class="vaccine-item">
+          <div class="vaccine-dot pink-dot"></div>
+          <div>
+            <div class="vaccine-name">ไข้หวัดใหญ่ + ตับอักเสบ</div>
+            <div class="vaccine-desc">ฉีดไข้หวัดใหญ่ทุกปี · ตรวจภูมิ HB/HAV และเติมเต็มหากยังขาด</div>
+            <div class="vaccine-price"><span class="price-badge pink-bg pink-txt">ไข้หวัดใหญ่ 699 บาท/ปี</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="tip-box pink-tip">ยิ่งฉีด HPV เร็ว ยิ่งได้ผลดี — ฉีดก่อน 26 ปีให้ประสิทธิภาพสูงสุด แต่ยังฉีดได้จนถึงอายุ 45 ปี</div>
+    </div>
+  </div>
+
+  <div id="pregnant" class="panel">
+    <div class="group-card">
+      <div class="group-header">
+        <div class="group-icon coral-bg"><span>🤰</span></div>
+        <div>
+          <div class="group-title">คุณแม่ตั้งครรภ์</div>
+          <div class="group-subtitle">วัคซีนบางชนิดช่วยส่งภูมิคุ้มกันจากแม่สู่ลูกในครรภ์</div>
+        </div>
+      </div>
+      <div class="risk-tags">
+        <span class="risk-tag coral-bg coral-txt">ไข้หวัดใหญ่รุนแรง</span>
+        <span class="risk-tag coral-bg coral-txt">คอตีบ-บาดทะยัก</span>
+        <span class="risk-tag coral-bg coral-txt">ไอกรนในทารก</span>
+      </div>
+      <div class="vaccine-list">
+        <div class="vaccine-item">
+          <div class="vaccine-dot coral-dot"></div>
+          <div>
+            <div class="vaccine-name">ไข้หวัดใหญ่ 4 สายพันธุ์</div>
+            <div class="vaccine-desc">แม่ตั้งครรภ์เสี่ยงป่วยหนักกว่าคนทั่วไป และส่งภูมิผ่านรกให้ลูกได้</div>
+            <div class="vaccine-price"><span class="price-badge coral-bg coral-txt">699 บาท (ฉีดได้ทุกไตรมาส)</span></div>
+          </div>
+        </div>
+        <div class="vaccine-item">
+          <div class="vaccine-dot coral-dot"></div>
+          <div>
+            <div class="vaccine-name">dT — คอตีบ-บาดทะยัก-ไอกรน</div>
+            <div class="vaccine-desc">แนะนำในไตรมาส 2–3 ช่วยให้ลูกมีภูมิคุ้มกันไอกรนตั้งแต่แรกเกิด</div>
+            <div class="vaccine-price"><span class="price-badge coral-bg coral-txt">เข็มเดียว 200 บาท · ครบ 3 เข็ม 500 บาท</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="tip-box coral-tip">ทารกแรกเกิดยังฉีดวัคซีนหลายชนิดไม่ได้ — ภูมิจากแม่คือเกราะป้องกันแรกของลูก</div>
+    </div>
+  </div>
+
+  <div id="adult" class="panel">
+    <div class="group-card">
+      <div class="group-header">
+        <div class="group-icon blue-bg"><span>🧑</span></div>
+        <div>
+          <div class="group-title">ผู้ใหญ่ทั่วไป (18–59 ปี)</div>
+          <div class="group-subtitle">สร้างเกราะป้องกันโรคที่อาจพลาดไปตั้งแต่วัยเด็ก</div>
+        </div>
+      </div>
+      <div class="risk-tags">
+        <span class="risk-tag blue-bg blue-txt">ตับอักเสบ เอ/บี</span>
+        <span class="risk-tag blue-bg blue-txt">ไข้หวัดใหญ่</span>
+        <span class="risk-tag blue-bg blue-txt">ไข้เลือดออก</span>
+      </div>
+      <div class="vaccine-list">
+        <div class="vaccine-item">
+          <div class="vaccine-dot blue-dot"></div>
+          <div>
+            <div class="vaccine-name">HB — ไวรัสตับอักเสบบี</div>
+            <div class="vaccine-desc">ตรวจดูว่ามีภูมิหรือยัง หากไม่มีควรฉีด — ตับอักเสบบีเรื้อรังนำสู่มะเร็งตับได้</div>
+            <div class="vaccine-price"><span class="price-badge blue-bg blue-txt">3 เข็ม 1,350 บาท</span></div>
+          </div>
+        </div>
+        <div class="vaccine-item">
+          <div class="vaccine-dot blue-dot"></div>
+          <div>
+            <div class="vaccine-name">HAV — ไวรัสตับอักเสบเอ</div>
+            <div class="vaccine-desc">แพร่จากอาหาร-น้ำ คนที่ชอบรับประทานอาหารนอกบ้านควรฉีด</div>
+            <div class="vaccine-price"><span class="price-badge blue-bg blue-txt">2 เข็ม 4,000 บาท</span></div>
+          </div>
+        </div>
+        <div class="vaccine-item">
+          <div class="vaccine-dot blue-dot"></div>
+          <div>
+            <div class="vaccine-name">ไข้หวัดใหญ่ 4 สายพันธุ์</div>
+            <div class="vaccine-desc">ฉีดทุกปีก่อนหน้าฝน ป้องกันทั้งตัวเองและครอบครัว</div>
+            <div class="vaccine-price"><span class="price-badge blue-bg blue-txt">699 บาท/ปี</span></div>
+          </div>
+        </div>
+        <div class="vaccine-item">
+          <div class="vaccine-dot blue-dot"></div>
+          <div>
+            <div class="vaccine-name">Qdenga — ไข้เลือดออก</div>
+            <div class="vaccine-desc">ไม่ใช่แค่โรคของเด็ก — ผู้ใหญ่ป่วยหนักได้เช่นกัน</div>
+            <div class="vaccine-price"><span class="price-badge blue-bg blue-txt">2 เข็ม 5,500 บาท</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="tip-box blue-tip">แนะนำตรวจภูมิ HB และ HAV ก่อนฉีด เพื่อหลีกเลี่ยงการฉีดซ้ำโดยไม่จำเป็น</div>
+    </div>
+  </div>
+
+  <div id="elder" class="panel">
+    <div class="group-card">
+      <div class="group-header">
+        <div class="group-icon amber-bg"><span>👴</span></div>
+        <div>
+          <div class="group-title">ผู้สูงอายุ (60 ปีขึ้นไป)</div>
+          <div class="group-subtitle">ภูมิคุ้มกันลดลงตามอายุ วัคซีนช่วยลดการเจ็บป่วยรุนแรงและการนอนโรงพยาบาล</div>
+        </div>
+      </div>
+      <div class="risk-tags">
+        <span class="risk-tag amber-bg amber-txt">ปอดอักเสบ</span>
+        <span class="risk-tag amber-bg amber-txt">งูสวัด</span>
+        <span class="risk-tag amber-bg amber-txt">ไข้หวัดใหญ่รุนแรง</span>
+        <span class="risk-tag amber-bg amber-txt">บาดทะยัก</span>
+      </div>
+      <div class="vaccine-list">
+        <div class="vaccine-item">
+          <div class="vaccine-dot amber-dot"></div>
+          <div>
+            <div class="vaccine-name">ไข้หวัดใหญ่ 4 สายพันธุ์</div>
+            <div class="vaccine-desc">ผู้สูงอายุเสี่ยงเสียชีวิตจากไข้หวัดใหญ่ถึง 90% ของทุกกลุ่มอายุ — ฉีดทุกปีสำคัญมาก</div>
+            <div class="vaccine-price"><span class="price-badge amber-bg amber-txt">699 บาท/ปี</span></div>
+          </div>
+        </div>
+        <div class="vaccine-item">
+          <div class="vaccine-dot amber-dot"></div>
+          <div>
+            <div class="vaccine-name">IPD 20 สายพันธุ์ — ปอดอักเสบ</div>
+            <div class="vaccine-desc">ป้องกันปอดอักเสบจากเชื้อนิวโมคอกคัส ซึ่งอันตรายมากในผู้สูงวัย</div>
+            <div class="vaccine-price"><span class="price-badge amber-bg amber-txt">เข็มเดียว 3,990 บาท</span></div>
+          </div>
+        </div>
+        <div class="vaccine-item">
+          <div class="vaccine-dot amber-dot"></div>
+          <div>
+            <div class="vaccine-name">วัคซีนงูสวัด</div>
+            <div class="vaccine-desc">งูสวัดเกิดจากไวรัสอีสุกอีใสที่หลับอยู่ในร่างกาย ปวดรุนแรงมาก แนะนำอายุ 50 ปีขึ้นไป</div>
+            <div class="vaccine-price"><span class="price-badge amber-bg amber-txt">2 เข็ม 11,500 บาท · เข็มเดียว 5,990 บาท</span></div>
+          </div>
+        </div>
+        <div class="vaccine-item">
+          <div class="vaccine-dot amber-dot"></div>
+          <div>
+            <div class="vaccine-name">dT — คอตีบ-บาดทะยัก</div>
+            <div class="vaccine-desc">กระตุ้นภูมิทุก 10 ปี — บาดทะยักจากบาดแผลเล็กน้อยก็อันตรายได้</div>
+            <div class="vaccine-price"><span class="price-badge amber-bg amber-txt">เข็มเดียว 200 บาท</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="tip-box amber-tip">แนะนำฉีดไข้หวัดใหญ่ + ปอดอักเสบ + งูสวัด เป็นแพ็คเกจพื้นฐานสำหรับผู้สูงอายุทุกคน</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
